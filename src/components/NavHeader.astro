@@ -73,7 +73,7 @@ const { shell } = Astro.props;
             </a>
           )
         }
-        <AppearanceToggle />
+        <AppearanceToggle showBackground={shell.backgroundEnabled} />
         <ThemeToggle />
       </div>
     </div>

@@ -18,9 +18,9 @@ import type { ThemeLogoData } from '@components/ThemeLogo.astro';
 
 export type { BackgroundStyle, ThemeLogoData };
 
-export type AccentStyle = 'vermilion' | 'moss' | 'sumi';
+export type AccentStyle = 'crimson' | 'moss' | 'ink';
 
-export type SurfaceTextureStyle = 'mist' | 'seigaiha' | 'linen' | 'shoji' | 'none';
+export type SurfaceTextureStyle = 'mist' | 'waves' | 'linen' | 'frame' | 'none';
 
 export interface NavItem {
   readonly id: string;
@@ -53,6 +53,7 @@ export interface ShellData {
   readonly socials: readonly SocialLink[];
   readonly rssHref: string | undefined;
   readonly background: BackgroundStyle;
+  readonly backgroundEnabled: boolean;
   readonly accent: AccentStyle;
   readonly texture: SurfaceTextureStyle;
   readonly copyrightText: string;
@@ -71,7 +72,8 @@ const { shell } = Astro.props;
   lang={shell.head.lang}
   data-accent={shell.accent}
   data-texture={shell.texture}
-  data-background={shell.background}
+  data-background={shell.backgroundEnabled ? shell.background : 'none'}
+  data-background-enabled={String(shell.backgroundEnabled)}
 >
   <head>
     <meta charset="utf-8" />
@@ -96,8 +98,8 @@ const { shell } = Astro.props;
     <ClientRouter />
     <script is:inline>
       (function () {
-        var validAccents = ['vermilion', 'moss', 'sumi'];
-        var validTextures = ['mist', 'seigaiha', 'linen', 'shoji', 'none'];
+        var validAccents = ['crimson', 'moss', 'ink'];
+        var validTextures = ['mist', 'waves', 'linen', 'frame', 'none'];
         var validBackgrounds = ['plum', 'dot', 'rose', 'particle', 'none'];
         function resolveDark() {
           try {
@@ -122,9 +124,11 @@ const { shell } = Astro.props;
             if (storedTexture && validTextures.indexOf(storedTexture) !== -1) {
               root.dataset.texture = storedTexture;
             }
-            var storedBackground = localStorage.getItem('background');
-            if (storedBackground && validBackgrounds.indexOf(storedBackground) !== -1) {
-              root.dataset.background = storedBackground;
+            if (root.dataset.backgroundEnabled === 'true') {
+              var storedBackground = localStorage.getItem('background');
+              if (storedBackground && validBackgrounds.indexOf(storedBackground) !== -1) {
+                root.dataset.background = storedBackground;
+              }
             }
           } catch (_) {}
         }
@@ -158,7 +162,7 @@ const { shell } = Astro.props;
   </head>
   <body class="text-base-ink font-sans antialiased">
     <SurfaceTexture />
-    <BackgroundCanvas mode={shell.background} />
+    {shell.backgroundEnabled && <BackgroundCanvas mode={shell.background} />}
     <div class="relative z-10 flex min-h-[100dvh] flex-col">
       <NavHeader shell={shell} />
       <main class="flex-1 px-5 pt-6 pb-10 sm:px-8 sm:pt-8">

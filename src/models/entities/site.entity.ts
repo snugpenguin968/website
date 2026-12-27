@@ -2,9 +2,9 @@ export type DitherAlgorithm = 'atkinson' | 'floyd-steinberg' | 'bayer4x4';
 
 export type BackgroundStyle = 'plum' | 'dot' | 'rose' | 'particle' | 'none';
 
-export type AccentStyle = 'vermilion' | 'moss' | 'sumi';
+export type AccentStyle = 'crimson' | 'moss' | 'ink';
 
-export type SurfaceTexture = 'mist' | 'seigaiha' | 'linen' | 'shoji' | 'none';
+export type SurfaceTexture = 'mist' | 'waves' | 'linen' | 'frame' | 'none';
 
 export interface RgbColor {
   readonly r: number;
@@ -60,6 +60,7 @@ export interface SiteConfigEntity {
   readonly navigation: readonly NavRouteEntity[];
   readonly socials: readonly SocialLinkEntity[];
   readonly background: BackgroundStyle;
+  readonly backgroundEnabled: boolean;
   readonly accent: AccentStyle;
   readonly texture: SurfaceTexture;
   readonly portraitDither: PortraitDitherConfig;

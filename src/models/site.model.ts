@@ -62,7 +62,8 @@ export const SITE_CONFIG: SiteConfigEntity = {
     },
   ],
   background: 'plum',
-  accent: 'vermilion',
+  backgroundEnabled: false,
+  accent: 'crimson',
   texture: 'mist',
   portraitDither: {
     algorithm: 'atkinson',

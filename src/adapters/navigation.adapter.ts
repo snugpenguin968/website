@@ -68,6 +68,7 @@ export class NavigationAdapter {
       socials: personalSocials,
       rssHref: rssLink?.href,
       background: config.background,
+      backgroundEnabled: config.backgroundEnabled,
       accent: config.accent,
       texture: config.texture,
       copyrightText: `${formatCopyrightRange(config.copyrightStartYear, year)} © ${config.author.name}`,
