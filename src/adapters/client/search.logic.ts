@@ -13,6 +13,7 @@ export type SearchAction =
   | { readonly kind: 'copy'; readonly text: string }
   | { readonly kind: 'external'; readonly href: string }
   | { readonly kind: 'same-page-hash'; readonly hash: string; readonly hashChanged: boolean }
+  | { readonly kind: 'noop' }
   | { readonly kind: 'navigate'; readonly href: string };
 
 const MAX_SEARCH_RESULTS = 12;
@@ -71,6 +72,11 @@ export function getNextActiveIndex(
   return currentIndex < 0 ? matchCount - 1 : (currentIndex - 1 + matchCount) % matchCount;
 }
 
+function normalizePath(pathname: string): string {
+  const trimmed = pathname.replace(/\/+$/u, '');
+  return trimmed.length === 0 ? '/' : trimmed;
+}
+
 export function resolveSearchAction(
   item: SearchItem,
   currentPathname: string,
@@ -83,15 +89,18 @@ export function resolveSearchAction(
   if (item.external) {
     return { kind: 'external', href: item.href };
   }
-  if (item.href.includes('#')) {
-    const targetUrl = new URL(item.href, origin);
-    if (targetUrl.pathname === currentPathname) {
+
+  const targetUrl = new URL(item.href, origin);
+  if (normalizePath(targetUrl.pathname) === normalizePath(currentPathname)) {
+    if (targetUrl.hash.length > 0) {
       return {
         kind: 'same-page-hash',
         hash: targetUrl.hash,
         hashChanged: targetUrl.hash !== currentHash,
       };
     }
+    return { kind: 'noop' };
   }
+
   return { kind: 'navigate', href: item.href };
 }

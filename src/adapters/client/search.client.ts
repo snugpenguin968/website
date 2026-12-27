@@ -115,6 +115,10 @@ function buildResultRow(
       return;
     }
     closeModal();
+    if (action.kind === 'noop') {
+      event.preventDefault();
+      return;
+    }
     if (action.kind === 'same-page-hash') {
       event.preventDefault();
       if (action.hashChanged) {
@@ -241,6 +245,9 @@ function bindSearch(): void {
         return;
       }
       closeModal();
+      if (action.kind === 'noop') {
+        return;
+      }
       if (action.kind === 'external') {
         window.open(action.href, '_blank', 'noopener,noreferrer');
       } else if (action.kind === 'same-page-hash') {
@@ -249,7 +256,14 @@ function bindSearch(): void {
         }
         window.dispatchEvent(new CustomEvent('site:highlight-target'));
       } else {
-        window.location.href = action.href;
+        const activeLink = listEl.querySelector<HTMLAnchorElement>(
+          `a[data-result-index="${activeIndex}"]`,
+        );
+        if (activeLink) {
+          activeLink.click();
+        } else {
+          window.location.href = action.href;
+        }
       }
     } else if (event.key === 'Escape') {
       event.preventDefault();

@@ -93,11 +93,19 @@ describe('search.logic', () => {
     expect(getNextActiveIndex(0, 3, 'prev')).toBe(2);
   });
 
-  it('resolves copy, external, same-page hash, and cross-page navigation actions', () => {
-    const [, , expItem, twitterItem, emailItem] = SAMPLE_ITEMS;
-    if (!expItem || !twitterItem || !emailItem) {
+  it('resolves copy, external, noop, same-page hash, and cross-page navigation actions', () => {
+    const [homePage, expPage, expItem, twitterItem, emailItem] = SAMPLE_ITEMS;
+    if (!homePage || !expPage || !expItem || !twitterItem || !emailItem) {
       throw new Error('Missing sample search items');
     }
+
+    expect(resolveSearchAction(homePage, '/', '', 'https://johntian.dev')).toEqual({
+      kind: 'noop',
+    });
+
+    expect(resolveSearchAction(expPage, '/experiences/', '', 'https://johntian.dev')).toEqual({
+      kind: 'noop',
+    });
 
     expect(resolveSearchAction(emailItem, '/', '', 'https://johntian.dev')).toEqual({
       kind: 'copy',
