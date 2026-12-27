@@ -6,3 +6,9 @@ const props = await NotesPageAdapter.resolve(Astro.url.pathname);
 ---
 
 <NotesView {...props} />
+
+<script>
+  import { initSiteClient } from '@adapters/client';
+
+  initSiteClient();
+</script>

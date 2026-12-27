@@ -59,7 +59,7 @@ const dithered = await ditherImageFile({
 
 Every collection supports `draft: true` to keep unfinished entries hidden from the live site.
 
-- **Experiences** (always visible in nav): Add `.json` files under `src/content/experiences/` with `name`, `description`, and any `category` subsection (e.g., `"Work Experience"`, `"Projects"`, `"Research"`), plus optional `role`, `period`, `location`, `link`, `repo`, `icon`, `order`, `featured`, and `draft`.
+- **Experiences** (always visible in nav): Organize `.json` files in ordered category folders under `src/content/experiences/<order>-<category>/<order>-<name>.json`. Folder and filename prefixes set category/item order and uniqueness is validated at build and test time.
 - **Blog** (always visible in nav): Add `.md` or `.mdx` files under `src/content/blog/`.
 - **Highlights** (shown in nav once at least 1 published entry exists): Add `.json` files under `src/content/highlights/`.
 - **Photos** (shown in nav once at least 1 published entry exists): Add `.json` files under `src/content/photos/`.

@@ -6,3 +6,9 @@ const props = await ShortsPageAdapter.resolve(Astro.url.pathname);
 ---
 
 <ShortsView {...props} />
+
+<script>
+  import { initSiteClient } from '@adapters/client';
+
+  initSiteClient();
+</script>

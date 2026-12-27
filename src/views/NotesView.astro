@@ -39,7 +39,7 @@ const { shell, heading, subtitle, notes } = Astro.props;
           {notes.map((note) => {
             const Content = note.Content;
             return (
-              <article class="border-l border-base pl-4 sm:pl-5">
+              <article id={note.slug} class="scroll-mt-24 rounded-md border-l border-base pl-4 sm:pl-5">
                 <header class="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 class="text-base font-semibold text-base-ink">{note.title}</h2>
                   <time datetime={note.isoDate} class="font-mono text-xs text-subtle">

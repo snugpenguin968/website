@@ -24,6 +24,8 @@ describe('NavigationAdapter', () => {
     expect(shell.copyrightText).toBe('2026 © John Tian');
     expect(shell.navItems.map((n) => n.id)).toEqual(['experiences', 'blog']);
     expect(shell.socials.map((s) => s.id)).toEqual(['github', 'linkedin', 'x', 'email']);
+    expect(shell.socials.find((s) => s.id === 'email')?.copyText).toBe('johntian2014@gmail.com');
+    expect(shell.backgroundEnabled).toBe(false);
     expect(shell.rssHref).toBe('/rss.xml');
 
     const blogNav = shell.navItems.find((n) => n.id === 'blog');

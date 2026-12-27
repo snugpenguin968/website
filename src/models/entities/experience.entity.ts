@@ -3,6 +3,7 @@ export interface ExperienceEntity {
   readonly name: string;
   readonly description: string;
   readonly category: string;
+  readonly categoryOrder: number;
   readonly role: string | undefined;
   readonly period: string | undefined;
   readonly location: string | undefined;

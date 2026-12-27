@@ -10,3 +10,9 @@ const shell = await ShellAdapter.resolve({
 ---
 
 <NotFoundView shell={shell} />
+
+<script>
+  import { initSiteClient } from '@adapters/client';
+
+  initSiteClient();
+</script>

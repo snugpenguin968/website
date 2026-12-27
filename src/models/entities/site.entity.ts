@@ -30,6 +30,7 @@ export interface SocialLinkEntity {
   readonly id: 'github' | 'linkedin' | 'x' | 'email' | 'rss';
   readonly label: string;
   readonly href: string;
+  readonly copyText?: string;
   readonly icon: string;
   readonly external: boolean;
 }

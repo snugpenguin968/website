@@ -1,0 +1,10 @@
+{
+  "name": "Rice University",
+  "role": "B.S. Computer Science",
+  "period": "2023 - 2026",
+  "location": "Houston, TX",
+  "description": "Learned a lot :)",
+  "icon": "i-lucide-lab-owl",
+  "featured": false,
+  "draft": false
+}

@@ -32,12 +32,15 @@ describe('site.model', () => {
     expect(conditional).toEqual(['highlights', 'photos', 'shorts', 'notes']);
   });
 
-  it('includes configured GitHub, LinkedIn, X, Email, and RSS links', () => {
-    const byId = new Map(SITE_CONFIG.socials.map((s) => [s.id, s.href]));
-    expect(byId.get('github')).toBe('https://github.com/snugpenguin968');
-    expect(byId.get('linkedin')).toBe('https://www.linkedin.com/in/jt42/');
-    expect(byId.get('x')).toBe('https://x.com/snugpenguin42');
-    expect(byId.get('email')).toBe('mailto:johntian2014@gmail.com');
-    expect(byId.get('rss')).toBe('/rss.xml');
+  it('includes configured GitHub, LinkedIn, X, Email (click-to-copy), and RSS links', () => {
+    const byId = new Map(SITE_CONFIG.socials.map((s) => [s.id, s]));
+    expect(byId.get('github')?.href).toBe('https://github.com/snugpenguin968');
+    expect(byId.get('linkedin')?.href).toBe('https://www.linkedin.com/in/jt42/');
+    expect(byId.get('x')?.href).toBe('https://x.com/snugpenguin42');
+    expect(byId.get('email')?.href).toBe('johntian2014@gmail.com');
+    expect(byId.get('email')?.copyText).toBe('johntian2014@gmail.com');
+    expect(byId.get('email')?.href.startsWith('mailto:')).toBe(false);
+    expect(byId.get('rss')?.href).toBe('/rss.xml');
+    expect(SITE_CONFIG.backgroundEnabled).toBe(false);
   });
 });

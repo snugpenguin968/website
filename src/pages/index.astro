@@ -6,3 +6,9 @@ const props = await HomePageAdapter.resolve(Astro.url.pathname);
 ---
 
 <HomeView {...props} />
+
+<script>
+  import { initSiteClient } from '@adapters/client';
+
+  initSiteClient();
+</script>

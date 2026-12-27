@@ -15,6 +15,8 @@
   --c-scrollbar-hover: #bfb6a5;
   --c-accent: #c93b2b;
   --c-accent-soft: rgba(201, 59, 43, 0.2);
+  --c-target-flash-bg: color-mix(in srgb, var(--c-accent) 8%, transparent);
+  --c-target-flash-border: color-mix(in srgb, var(--c-accent) 26%, transparent);
 }
 
 html[data-accent='moss'] {
@@ -39,6 +41,8 @@ html.dark {
   --c-scrollbar-hover: #423e38;
   --c-accent: #e86352;
   --c-accent-soft: rgba(232, 99, 82, 0.26);
+  --c-target-flash-bg: color-mix(in srgb, var(--c-accent) 11%, transparent);
+  --c-target-flash-border: color-mix(in srgb, var(--c-accent) 30%, transparent);
   color-scheme: dark;
 }
 
@@ -120,38 +124,30 @@ html[data-texture='frame'] [data-texture-layer='frame'] {
 
 .texture-linen-light {
   background-image:
-    repeating-linear-gradient(
-      0deg,
+    repeating-linear-gradient(0deg,
       rgba(35, 32, 28, 0.028) 0px,
       rgba(35, 32, 28, 0.028) 1px,
       transparent 1px,
-      transparent 4px
-    ),
-    repeating-linear-gradient(
-      90deg,
+      transparent 4px),
+    repeating-linear-gradient(90deg,
       rgba(35, 32, 28, 0.024) 0px,
       rgba(35, 32, 28, 0.024) 1px,
       transparent 1px,
-      transparent 5px
-    );
+      transparent 5px);
 }
 
 .texture-linen-dark {
   background-image:
-    repeating-linear-gradient(
-      0deg,
+    repeating-linear-gradient(0deg,
       rgba(223, 217, 206, 0.025) 0px,
       rgba(223, 217, 206, 0.025) 1px,
       transparent 1px,
-      transparent 4px
-    ),
-    repeating-linear-gradient(
-      90deg,
+      transparent 4px),
+    repeating-linear-gradient(90deg,
       rgba(223, 217, 206, 0.02) 0px,
       rgba(223, 217, 206, 0.02) 1px,
       transparent 1px,
-      transparent 5px
-    );
+      transparent 5px);
 }
 
 .dither-pixelated {
@@ -182,11 +178,38 @@ html.dark::view-transition-new(root) {
   z-index: 1;
 }
 
+@keyframes target-flash {
+  0% {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+
+  18% {
+    background-color: var(--c-target-flash-bg);
+    box-shadow: inset 0 0 0 1px var(--c-target-flash-border);
+  }
+
+  65% {
+    background-color: var(--c-target-flash-bg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-target-flash-border) 65%, transparent);
+  }
+
+  100% {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+}
+
+.search-target-flash {
+  animation: target-flash 1.6s ease-in-out 1;
+}
+
 @keyframes slide-enter {
   0% {
     transform: translateY(10px);
     opacity: 0;
   }
+
   to {
     transform: translateY(0);
     opacity: 1;
@@ -194,7 +217,7 @@ html.dark::view-transition-new(root) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .slide-enter-content > * {
+  .slide-enter-content>* {
     --stagger: 0;
     --delay: 90ms;
     --start: 0ms;
@@ -202,16 +225,45 @@ html.dark::view-transition-new(root) {
     animation-delay: calc(var(--start) + var(--stagger) * var(--delay));
   }
 
-  .slide-enter-content > *:nth-child(1) { --stagger: 1; }
-  .slide-enter-content > *:nth-child(2) { --stagger: 2; }
-  .slide-enter-content > *:nth-child(3) { --stagger: 3; }
-  .slide-enter-content > *:nth-child(4) { --stagger: 4; }
-  .slide-enter-content > *:nth-child(5) { --stagger: 5; }
-  .slide-enter-content > *:nth-child(6) { --stagger: 6; }
-  .slide-enter-content > *:nth-child(7) { --stagger: 7; }
-  .slide-enter-content > *:nth-child(8) { --stagger: 8; }
-  .slide-enter-content > *:nth-child(9) { --stagger: 9; }
-  .slide-enter-content > *:nth-child(10) { --stagger: 10; }
+  .slide-enter-content>*:nth-child(1) {
+    --stagger: 1;
+  }
+
+  .slide-enter-content>*:nth-child(2) {
+    --stagger: 2;
+  }
+
+  .slide-enter-content>*:nth-child(3) {
+    --stagger: 3;
+  }
+
+  .slide-enter-content>*:nth-child(4) {
+    --stagger: 4;
+  }
+
+  .slide-enter-content>*:nth-child(5) {
+    --stagger: 5;
+  }
+
+  .slide-enter-content>*:nth-child(6) {
+    --stagger: 6;
+  }
+
+  .slide-enter-content>*:nth-child(7) {
+    --stagger: 7;
+  }
+
+  .slide-enter-content>*:nth-child(8) {
+    --stagger: 8;
+  }
+
+  .slide-enter-content>*:nth-child(9) {
+    --stagger: 9;
+  }
+
+  .slide-enter-content>*:nth-child(10) {
+    --stagger: 10;
+  }
 }
 
 ::-webkit-scrollbar {

@@ -6,3 +6,10 @@ const props = await BlogPageAdapter.resolveIndex(Astro.url.pathname);
 ---
 
 <BlogIndexView {...props} />
+
+<script>
+  import { initBlogTagFilters, initSiteClient } from '@adapters/client';
+
+  initSiteClient();
+  initBlogTagFilters();
+</script>

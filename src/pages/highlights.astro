@@ -6,3 +6,9 @@ const props = await HighlightsPageAdapter.resolve(Astro.url.pathname);
 ---
 
 <HighlightsView {...props} />
+
+<script>
+  import { initSiteClient } from '@adapters/client';
+
+  initSiteClient();
+</script>

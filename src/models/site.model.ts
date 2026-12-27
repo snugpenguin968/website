@@ -49,7 +49,8 @@ export const SITE_CONFIG: SiteConfigEntity = {
     {
       id: 'email',
       label: 'Email',
-      href: 'mailto:johntian2014@gmail.com',
+      href: 'johntian2014@gmail.com',
+      copyText: 'johntian2014@gmail.com',
       icon: 'i-ri-mail-line',
       external: false,
     },

@@ -1,7 +1,14 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
-type Layer = 'models' | 'view' | 'adapters' | 'pages' | 'other';
+type Layer = 'models' | 'view' | 'adapters' | 'client-adapter' | 'pages' | 'other';
+
+interface LayerPolicy {
+  readonly allowRuntime: ReadonlySet<Layer>;
+  readonly allowTypeOnly: ReadonlySet<Layer>;
+  readonly allowAstroContent: boolean;
+  readonly allowNodeBuiltins: boolean;
+}
 
 interface BoundaryViolation {
   readonly file: string;
@@ -12,8 +19,8 @@ interface BoundaryViolation {
 
 interface ResolvedTarget {
   readonly layer: Layer;
-  readonly srcRelative: string | undefined;
   readonly isAstroContent: boolean;
+  readonly isNodeBuiltin: boolean;
 }
 
 const SRC_ROOT = join(process.cwd(), 'src');
@@ -30,6 +37,45 @@ const ALIAS_MAP: readonly (readonly [string, string])[] = [
   ['@styles', 'styles'],
   ['@assets', 'assets'],
 ];
+
+const LAYER_POLICY: Readonly<Record<Layer, LayerPolicy>> = {
+  models: {
+    allowRuntime: new Set<Layer>(['models', 'other']),
+    allowTypeOnly: new Set<Layer>([]),
+    allowAstroContent: true,
+    allowNodeBuiltins: true,
+  },
+  view: {
+    allowRuntime: new Set<Layer>(['view', 'other']),
+    allowTypeOnly: new Set<Layer>([]),
+    allowAstroContent: false,
+    allowNodeBuiltins: false,
+  },
+  'client-adapter': {
+    allowRuntime: new Set<Layer>(['client-adapter', 'other']),
+    allowTypeOnly: new Set<Layer>([]),
+    allowAstroContent: false,
+    allowNodeBuiltins: false,
+  },
+  adapters: {
+    allowRuntime: new Set<Layer>(['adapters', 'models', 'other']),
+    allowTypeOnly: new Set<Layer>(['view']),
+    allowAstroContent: true,
+    allowNodeBuiltins: true,
+  },
+  pages: {
+    allowRuntime: new Set<Layer>(['pages', 'adapters', 'client-adapter', 'view', 'other']),
+    allowTypeOnly: new Set<Layer>([]),
+    allowAstroContent: false,
+    allowNodeBuiltins: false,
+  },
+  other: {
+    allowRuntime: new Set<Layer>(['models', 'view', 'adapters', 'client-adapter', 'pages', 'other']),
+    allowTypeOnly: new Set<Layer>([]),
+    allowAstroContent: true,
+    allowNodeBuiltins: true,
+  },
+};
 
 function walkFiles(dir: string): string[] {
   const results: string[] = [];
@@ -68,6 +114,9 @@ function classifySrcPath(srcRelative: string): Layer {
   ) {
     return 'view';
   }
+  if (srcRelative === 'adapters/client' || srcRelative.startsWith('adapters/client/')) {
+    return 'client-adapter';
+  }
   if (srcRelative === 'adapters' || srcRelative.startsWith('adapters/')) return 'adapters';
   if (srcRelative === 'pages' || srcRelative.startsWith('pages/')) return 'pages';
   return 'other';
@@ -75,7 +124,10 @@ function classifySrcPath(srcRelative: string): Layer {
 
 function resolveImportTarget(filePath: string, specifier: string): ResolvedTarget {
   if (specifier === 'astro:content') {
-    return { layer: 'other', srcRelative: undefined, isAstroContent: true };
+    return { layer: 'other', isAstroContent: true, isNodeBuiltin: false };
+  }
+  if (specifier.startsWith('node:')) {
+    return { layer: 'other', isAstroContent: false, isNodeBuiltin: true };
   }
 
   for (const [alias, dir] of ALIAS_MAP) {
@@ -83,8 +135,8 @@ function resolveImportTarget(filePath: string, specifier: string): ResolvedTarge
       const srcRelative = specifier.replace(alias, dir);
       return {
         layer: classifySrcPath(srcRelative),
-        srcRelative,
         isAstroContent: false,
+        isNodeBuiltin: false,
       };
     }
   }
@@ -95,18 +147,19 @@ function resolveImportTarget(filePath: string, specifier: string): ResolvedTarge
     if (!rel.startsWith('..')) {
       return {
         layer: classifySrcPath(rel),
-        srcRelative: rel,
         isAstroContent: false,
+        isNodeBuiltin: false,
       };
     }
   }
 
-  return { layer: 'other', srcRelative: undefined, isAstroContent: false };
+  return { layer: 'other', isAstroContent: false, isNodeBuiltin: false };
 }
 
 function checkFile(filePath: string): BoundaryViolation[] {
   const rel = relative(SRC_ROOT, filePath).replace(/\\/gu, '/');
   const sourceLayer = classifySrcPath(rel);
+  const policy = LAYER_POLICY[sourceLayer];
   const content = readFileSync(filePath, 'utf8');
   const violations: BoundaryViolation[] = [];
 
@@ -118,72 +171,39 @@ function checkFile(filePath: string): BoundaryViolation[] {
     const line = getLineNumber(content, match.index ?? 0);
     const target = resolveImportTarget(filePath, specifier);
 
-    if (sourceLayer === 'models') {
-      if (target.layer === 'view' || target.layer === 'adapters' || target.layer === 'pages') {
-        violations.push({
-          file: `src/${rel}`,
-          line,
-          importTarget: specifier,
-          rule: 'Model layer must never import from views, adapters, or pages.',
-        });
-      }
+    if (target.isAstroContent && !policy.allowAstroContent) {
+      violations.push({
+        file: `src/${rel}`,
+        line,
+        importTarget: specifier,
+        rule: `Layer "${sourceLayer}" is not allowed to import astro:content.`,
+      });
+      continue;
     }
 
-    if (sourceLayer === 'view') {
-      if (target.layer === 'models' || target.isAstroContent) {
-        violations.push({
-          file: `src/${rel}`,
-          line,
-          importTarget: specifier,
-          rule: 'View layer (views/components/layouts) must never import from models or astro:content.',
-        });
-      }
-      if (target.layer === 'adapters') {
-        violations.push({
-          file: `src/${rel}`,
-          line,
-          importTarget: specifier,
-          rule: 'View layer (views/components/layouts) must never import from adapters.',
-        });
-      }
-      if (target.layer === 'pages') {
-        violations.push({
-          file: `src/${rel}`,
-          line,
-          importTarget: specifier,
-          rule: 'View layer must never import from pages.',
-        });
-      }
+    if (target.isNodeBuiltin && !policy.allowNodeBuiltins) {
+      violations.push({
+        file: `src/${rel}`,
+        line,
+        importTarget: specifier,
+        rule: `Layer "${sourceLayer}" is not allowed to import Node built-ins (${specifier}).`,
+      });
+      continue;
     }
 
-    if (sourceLayer === 'adapters') {
-      if (target.layer === 'pages') {
-        violations.push({
-          file: `src/${rel}`,
-          line,
-          importTarget: specifier,
-          rule: 'Adapter layer must never import from pages.',
-        });
-      }
-      if (target.layer === 'view' && !isTypeOnly) {
-        violations.push({
-          file: `src/${rel}`,
-          line,
-          importTarget: specifier,
-          rule: 'Adapter imports from the view layer should be type-only (`import type`) so views remain purely presentational.',
-        });
-      }
-    }
+    const allowedAtRuntime = policy.allowRuntime.has(target.layer);
+    const allowedAsType = isTypeOnly && policy.allowTypeOnly.has(target.layer);
 
-    if (sourceLayer === 'pages') {
-      if (target.layer === 'models' || target.isAstroContent) {
-        violations.push({
-          file: `src/${rel}`,
-          line,
-          importTarget: specifier,
-          rule: 'Route pages must delegate data loading through @adapters/* rather than importing models or astro:content.',
-        });
-      }
+    if (!allowedAtRuntime && !allowedAsType) {
+      const typeHint = policy.allowTypeOnly.has(target.layer)
+        ? ' (only type-only `import type` is permitted)'
+        : '';
+      violations.push({
+        file: `src/${rel}`,
+        line,
+        importTarget: specifier,
+        rule: `Layer "${sourceLayer}" cannot import from layer "${target.layer}"${typeHint}.`,
+      });
     }
   }
 

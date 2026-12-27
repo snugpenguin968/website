@@ -17,18 +17,36 @@ const { shell } = Astro.props;
 
       <div class="flex items-center gap-3.5 sm:hidden">
         {
-          shell.socials.map((social) => (
-            <a
-              href={social.href}
-              aria-label={social.label}
-              title={social.label}
-              target={social.external ? '_blank' : undefined}
-              rel={social.external ? 'noopener noreferrer' : undefined}
-              class="icon-btn text-base p-1"
-            >
-              <span class={social.icon} aria-hidden="true" />
-            </a>
-          ))
+          shell.socials.map((social) =>
+            social.copyText ? (
+              <button
+                type="button"
+                data-copy-text={social.copyText}
+                aria-label={`Copy ${social.label} (${social.copyText})`}
+                title={`Copy ${social.copyText}`}
+                class="relative icon-btn text-base p-1"
+              >
+                <span class={social.icon} data-copy-icon={social.icon} aria-hidden="true" />
+                <span
+                  data-copy-feedback
+                  class="hidden pointer-events-none absolute left-1/2 bottom-full mb-1.5 -translate-x-1/2 whitespace-nowrap rounded border border-base bg-base px-1.5 py-0.5 font-mono text-[10px] text-[var(--c-accent)] shadow-sm"
+                >
+                  Copied!
+                </span>
+              </button>
+            ) : (
+              <a
+                href={social.href}
+                aria-label={social.label}
+                title={social.label}
+                target={social.external ? '_blank' : undefined}
+                rel={social.external ? 'noopener noreferrer' : undefined}
+                class="icon-btn text-base p-1"
+              >
+                <span class={social.icon} aria-hidden="true" />
+              </a>
+            ),
+          )
         }
       </div>
     </div>

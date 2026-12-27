@@ -39,7 +39,7 @@ const { shell, heading, subtitle, shorts } = Astro.props;
           {shorts.map((item) => {
             const Content = item.Content;
             return (
-              <article class="border-b border-base pb-7 last:border-b-0">
+              <article id={item.slug} class="scroll-mt-24 rounded-md border-b border-base pb-7 last:border-b-0">
                 <header class="flex flex-wrap items-baseline justify-between gap-2">
                   {item.title && (
                     <h2 class="text-base font-medium text-base-ink">{item.title}</h2>

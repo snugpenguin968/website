@@ -37,58 +37,58 @@ const { shell, heading, subtitle, items } = Astro.props;
         <p class="text-sm text-muted">No highlights yet.</p>
       ) : (
         <div class="space-y-2">
-          {items.map((item) =>
-            item.link ? (
-              <a
-                href={item.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="card-minimal group flex items-start gap-3.5 sm:gap-4 no-underline"
+          {items.map((item) => {
+            const isLink = item.link !== undefined;
+            const Tag = isLink ? 'a' : 'div';
+            const metaLabel = isLink ? (item.dateLabel ?? item.hostLabel) : item.dateLabel;
+            return (
+              <Tag
+                id={item.id}
+                href={isLink ? item.link : undefined}
+                target={isLink ? '_blank' : undefined}
+                rel={isLink ? 'noopener noreferrer' : undefined}
+                class:list={[
+                  'card-minimal scroll-mt-24 group flex items-start gap-3.5 sm:gap-4',
+                  isLink && 'no-underline',
+                ]}
               >
-                <div class="pt-0.5 text-xl opacity-55 group-hover:opacity-100 transition-opacity shrink-0">
+                <div
+                  class:list={[
+                    'pt-0.5 text-xl opacity-55 shrink-0',
+                    isLink && 'group-hover:opacity-100 transition-opacity',
+                  ]}
+                >
                   <span class={item.icon} aria-hidden="true" />
                 </div>
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                     <h2 class="text-base font-medium text-base-ink">{item.title}</h2>
-                    {(item.dateLabel || item.hostLabel) && (
-                      <span class="font-mono text-[11px] text-subtle opacity-65 group-hover:opacity-100 transition-opacity shrink-0">
-                        {item.dateLabel ?? item.hostLabel}
+                    {metaLabel && (
+                      <span
+                        class:list={[
+                          'font-mono text-[11px] text-subtle opacity-65 shrink-0',
+                          isLink && 'group-hover:opacity-100 transition-opacity',
+                        ]}
+                      >
+                        {metaLabel}
                       </span>
                     )}
                   </div>
                   {item.category && (
                     <div class="mt-0.5 font-mono text-[11px] text-subtle">{item.category}</div>
                   )}
-                  <p class="mt-1 text-sm text-muted leading-relaxed opacity-80 group-hover:opacity-100 transition-opacity">
+                  <p
+                    class:list={[
+                      'mt-1 text-sm text-muted leading-relaxed opacity-80',
+                      isLink && 'group-hover:opacity-100 transition-opacity',
+                    ]}
+                  >
                     {item.description}
                   </p>
                 </div>
-              </a>
-            ) : (
-              <div class="card-minimal group flex items-start gap-3.5 sm:gap-4">
-                <div class="pt-0.5 text-xl opacity-55 shrink-0">
-                  <span class={item.icon} aria-hidden="true" />
-                </div>
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                    <h2 class="text-base font-medium text-base-ink">{item.title}</h2>
-                    {item.dateLabel && (
-                      <span class="font-mono text-[11px] text-subtle opacity-65 shrink-0">
-                        {item.dateLabel}
-                      </span>
-                    )}
-                  </div>
-                  {item.category && (
-                    <div class="mt-0.5 font-mono text-[11px] text-subtle">{item.category}</div>
-                  )}
-                  <p class="mt-1 text-sm text-muted leading-relaxed opacity-80">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-            ),
-          )}
+              </Tag>
+            );
+          })}
         </div>
       )
     }

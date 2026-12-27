@@ -1,58 +1,102 @@
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
+import {
+  resolveExperiencePathMetadata,
+  validateExperienceUniqueness,
+} from '../experience.model';
 import type {
   ExperienceCategoryGroupEntity,
   ExperienceEntity,
 } from '../entities/experience.entity';
 
-function toExperienceEntity(entry: CollectionEntry<'experiences'>): ExperienceEntity {
-  return {
-    id: entry.id,
-    name: entry.data.name,
-    description: entry.data.description,
+interface ParsedExperienceRecord {
+  readonly entity: ExperienceEntity;
+  readonly rawId: string;
+  readonly folderKey: string;
+}
+
+function toExperienceRecord(entry: CollectionEntry<'experiences'>): ParsedExperienceRecord {
+  const pathMeta = resolveExperiencePathMetadata(entry.id, {
     category: entry.data.category,
-    role: entry.data.role,
-    period: entry.data.period,
-    location: entry.data.location,
-    link: entry.data.link,
-    repo: entry.data.repo,
-    icon: entry.data.icon,
     order: entry.data.order,
-    featured: entry.data.featured,
-    draft: entry.data.draft,
+  });
+
+  return {
+    rawId: entry.id,
+    folderKey: pathMeta.folderKey,
+    entity: {
+      id: pathMeta.id,
+      name: entry.data.name,
+      description: entry.data.description,
+      category: pathMeta.category,
+      categoryOrder: pathMeta.categoryOrder,
+      role: entry.data.role,
+      period: entry.data.period,
+      location: entry.data.location,
+      link: entry.data.link,
+      repo: entry.data.repo,
+      icon: entry.data.icon,
+      order: pathMeta.order,
+      featured: entry.data.featured,
+      draft: entry.data.draft,
+    },
   };
 }
 
 export function groupExperiencesByCategory(
   experiences: readonly ExperienceEntity[],
 ): readonly ExperienceCategoryGroupEntity[] {
-  const map = new Map<string, ExperienceEntity[]>();
+  const map = new Map<string, { categoryOrder: number; items: ExperienceEntity[] }>();
 
   for (const item of experiences) {
-    const list = map.get(item.category);
-    if (list !== undefined) {
-      list.push(item);
+    const existing = map.get(item.category);
+    if (existing !== undefined) {
+      existing.categoryOrder = Math.min(existing.categoryOrder, item.categoryOrder);
+      existing.items.push(item);
     } else {
-      map.set(item.category, [item]);
+      map.set(item.category, { categoryOrder: item.categoryOrder, items: [item] });
     }
   }
 
-  return Array.from(map.entries()).map(([category, items]) => ({
-    category,
-    experiences: items
-      .slice()
-      .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name)),
-  }));
+  return Array.from(map.entries())
+    .sort(
+      ([catA, groupA], [catB, groupB]) =>
+        groupA.categoryOrder - groupB.categoryOrder || catA.localeCompare(catB),
+    )
+    .map(([category, group]) => ({
+      category,
+      experiences: group.items
+        .slice()
+        .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name)),
+    }));
 }
 
 export class ExperienceRepository {
   static async findAll(includeDrafts: boolean = false): Promise<readonly ExperienceEntity[]> {
-    const entries = await getCollection('experiences', (entry) =>
-      includeDrafts ? true : !entry.data.draft,
+    const entries = await getCollection('experiences');
+    const records = entries.map(toExperienceRecord);
+
+    validateExperienceUniqueness(
+      records.map((r) => ({
+        rawId: r.rawId,
+        id: r.entity.id,
+        category: r.entity.category,
+        categoryOrder: r.entity.categoryOrder,
+        order: r.entity.order,
+        folderKey: r.folderKey,
+        draft: r.entity.draft,
+      })),
     );
-    return entries
-      .map(toExperienceEntity)
-      .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+
+    return records
+      .map((r) => r.entity)
+      .filter((entity) => (includeDrafts ? true : !entity.draft))
+      .sort(
+        (a, b) =>
+          a.categoryOrder - b.categoryOrder ||
+          a.order - b.order ||
+          a.name.localeCompare(b.name),
+      );
   }
 
   static async findGroupedByCategory(
