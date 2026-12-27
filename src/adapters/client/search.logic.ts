@@ -39,6 +39,27 @@ export function parseSearchIndexPayload(raw: unknown): readonly SearchItem[] {
   return raw.filter(isSearchItem);
 }
 
+function scoreSearchItem(item: SearchItem, query: string): number {
+  const title = item.title.toLowerCase();
+  if (title === query) return 100;
+  if (title.startsWith(query)) return 80;
+  if (title.split(/[\s/\-_]+/u).some((word) => word.startsWith(query))) return 65;
+  if (title.includes(query)) return 50;
+
+  const lowerTags = item.tags.map((tag) => tag.toLowerCase());
+  if (lowerTags.some((tag) => tag === query || tag.startsWith(query))) return 40;
+
+  const type = item.type.toLowerCase();
+  if (type.startsWith(query)) return 30;
+  if (lowerTags.some((tag) => tag.includes(query))) return 20;
+
+  const description = item.description.toLowerCase();
+  if (description.includes(query)) return 10;
+
+  const haystack = `${title} ${description} ${type} ${lowerTags.join(' ')}`;
+  return haystack.includes(query) ? 5 : 0;
+}
+
 export function filterSearchItems(
   items: readonly SearchItem[],
   rawQuery: string,
@@ -47,13 +68,13 @@ export function filterSearchItems(
   if (query.length === 0) {
     return items.filter((item) => item.type === 'Page');
   }
+
   return items
-    .filter((item) => {
-      const haystack =
-        `${item.title} ${item.description} ${item.type} ${item.tags.join(' ')}`.toLowerCase();
-      return haystack.includes(query);
-    })
-    .slice(0, MAX_SEARCH_RESULTS);
+    .map((item, index) => ({ item, index, score: scoreSearchItem(item, query) }))
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, MAX_SEARCH_RESULTS)
+    .map((entry) => entry.item);
 }
 
 export function getInitialActiveIndex(rawQuery: string, matchCount: number): number {

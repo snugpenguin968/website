@@ -81,6 +81,17 @@ describe('search.logic', () => {
     ]);
   });
 
+  it('ranks title prefix and word-prefix matches above description matches', () => {
+    const xMatches = filterSearchItems(SAMPLE_ITEMS, 'x');
+    expect(xMatches[0]?.id).toBe('social:x');
+
+    const wMatches = filterSearchItems(SAMPLE_ITEMS, 'w');
+    expect(wMatches[0]?.id).toBe('experience:wealthfront');
+
+    const eMatches = filterSearchItems(SAMPLE_ITEMS, 'e');
+    expect(eMatches.slice(0, 2).map((i) => i.id)).toEqual(['page:experiences', 'social:email']);
+  });
+
   it('manages keyboard active index without pre-selecting on empty query', () => {
     expect(getInitialActiveIndex('', 3)).toBe(-1);
     expect(getInitialActiveIndex('   ', 3)).toBe(-1);
