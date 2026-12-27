@@ -98,7 +98,7 @@ function buildResultRow(
 
   if (item.description.length > 0) {
     const desc = document.createElement('span');
-    desc.className = 'text-xs text-muted line-clamp-1';
+    desc.className = 'w-full text-left text-xs text-muted line-clamp-1';
     desc.textContent = item.description;
     row.appendChild(desc);
   }

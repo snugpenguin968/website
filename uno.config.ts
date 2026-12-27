@@ -16,6 +16,14 @@ export default defineConfig({
     presetAttributify(),
     presetIcons({
       scale: 1.2,
+      collections: {
+        ri: () => import('@iconify-json/ri/icons.json').then((m) => m.default),
+        carbon: () => import('@iconify-json/carbon/icons.json').then((m) => m.default),
+        'simple-icons': () =>
+          import('@iconify-json/simple-icons/icons.json').then((m) => m.default),
+        tabler: () => import('@iconify-json/tabler/icons.json').then((m) => m.default),
+        'lucide-lab': () => import('@iconify-json/lucide-lab/icons.json').then((m) => m.default),
+      },
       extraProperties: {
         display: 'inline-block',
         'vertical-align': 'middle',
@@ -81,8 +89,9 @@ export default defineConfig({
     'card-minimal':
       'block rounded-md px-3 py-3 -mx-3 sm:px-4 sm:-mx-4 transition-colors duration-200 hover:bg-[#ede8dc]/80 dark:hover:bg-[#22201d]/90',
   },
+  safelist: ['i-ri-check-line'],
   content: {
-    filesystem: ['src/content/**/*.{json,md,mdx}'],
+    filesystem: ['src/content/**/*.{json,md,mdx}', 'src/adapters/client/**/*.ts'],
     pipeline: {
       include: [/\.(astro|mdx?|tsx?|json|html)($|\?)/],
     },

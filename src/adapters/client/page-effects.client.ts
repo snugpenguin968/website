@@ -90,7 +90,11 @@ function highlightHashTarget(delayMs: number = 0): void {
     const target = document.getElementById(id);
     if (!target) return;
 
-    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const rect = target.getBoundingClientRect();
+    const isOffscreen = rect.top < 80 || rect.bottom > window.innerHeight - 40;
+    if (isOffscreen) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
 
     const existing = flashTimers.get(target);
     if (existing !== undefined) {
